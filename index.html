@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KHADIM Gaming</title>
+<style>
+body{margin:0;background:#090d18;color:white;font-family:Arial;text-align:center}
+header{padding:25px;background:#111a2b;color:#65f0c0;font-size:30px;font-weight:bold}
+.hero{padding:65px 15px;background:linear-gradient(130deg,#172b49,#172c35)}
+h1{font-size:42px}
+p{color:#bac8dc;line-height:1.8}
+button{background:#65f0c0;border:0;padding:13px 25px;border-radius:10px;font-weight:bold;cursor:pointer}
+.card{background:#151f32;padding:25px;margin:20px auto;border-radius:18px;max-width:400px}
+footer{padding:25px;color:#a7b4ca}
+</style>
+</head>
+<body>
+<header>🎮 KHADIM</header>
+<div class="hero">
+<h1>مرحباً بك في عالم KHADIM</h1>
+<p>منصتك الخاصة للألعاب والمغامرات!</p>
+<a href="#games"><button>اكتشف الألعاب</button></a>
+</div>
+<section id="games">
+<h2>🎯 ألعابنا</h2>
+<div class="card">
+<h2>🏃 قفزة المغامر</h2>
+<p id="score">النقاط: 0</p>
+<button onclick="jump()">اقفز!</button>
+</div>
+<div class="card">
+<h2>⚽ ألعاب كرة القدم</h2>
+<p>قريباً...</p>
+</div>
+<div class="card">
+<h2>🧩 ألعاب الألغاز</h2>
+<p>قريباً...</p>
+</div>
+</section>
+<footer>© 2026 KHADIM - جميع الحقوق محفوظة</footer>
+<script>
+let points=0;
+function jump(){
+points++;
+document.getElementById('score').textContent='النقاط: '+points;
+}
+</script>
+</body>
+</html>
