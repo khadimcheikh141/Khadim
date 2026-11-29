@@ -1,49 +1,128 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KHADIM Gaming</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KHADIM | عالم الألعاب</title>
 <style>
-body{margin:0;background:#090d18;color:white;font-family:Arial;text-align:center}
-header{padding:25px;background:#111a2b;color:#65f0c0;font-size:30px;font-weight:bold}
-.hero{padding:65px 15px;background:linear-gradient(130deg,#172b49,#172c35)}
-h1{font-size:42px}
-p{color:#bac8dc;line-height:1.8}
-button{background:#65f0c0;border:0;padding:13px 25px;border-radius:10px;font-weight:bold;cursor:pointer}
-.card{background:#151f32;padding:25px;margin:20px auto;border-radius:18px;max-width:400px}
-footer{padding:25px;color:#a7b4ca}
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:white;font-family:Arial,sans-serif}
+header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;background:#101728}
+.logo{font-size:27px;font-weight:900;color:#55e6a5}
+nav a{color:#ddd;text-decoration:none;margin:0 10px}
+.hero{text-align:center;padding:75px 20px;background:linear-gradient(135deg,#142b3d,#101326)}
+.hero h1{font-size:48px;margin:10px}
+.hero h1 span{color:#55e6a5}
+.hero p{color:#c4ccda;font-size:17px}
+.btn{background:#55e6a5;color:#07120e;border:0;padding:13px 25px;border-radius:9px;font-weight:bold;cursor:pointer}
+section{padding:35px 7%}
+h2{color:#55e6a5}
+.search{width:100%;padding:15px;border-radius:10px;border:1px solid #303b50;background:#141d30;color:white;margin:12px 0 25px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.filters button{background:#19243a;color:white;border:1px solid #35445d;padding:10px 17px;border-radius:20px;cursor:pointer}
+.filters button.active{background:#55e6a5;color:#07120e}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:#141d30;padding:22px;border-radius:15px;border:1px solid #26344c}
+.game-icon{font-size:48px}
+.card p{color:#aeb9ca}
+.card button{margin-top:10px}
+footer{text-align:center;padding:30px;color:#8290a5;background:#101728}
+#score{font-size:25px;color:#55e6a5}
+#jump{font-size:65px;cursor:pointer;user-select:none}
 </style>
 </head>
 <body>
-<header>🎮 KHADIM</header>
-<div class="hero">
-<h1>مرحباً بك في عالم KHADIM</h1>
-<p>منصتك الخاصة للألعاب والمغامرات!</p>
-<a href="#games"><button>اكتشف الألعاب</button></a>
+
+<header>
+ <div class="logo">KHADIM</div>
+ <nav>
+  <a href="#home">الرئيسية</a>
+  <a href="#games">الألعاب</a>
+  <a href="#about">حول الموقع</a>
+ </nav>
+</header>
+
+<div class="hero" id="home">
+ <h1>مرحباً بك في <span>KHADIM</span></h1>
+ <p>اكتشف الألعاب، استمتع بالتحديات، وابدأ مغامرتك!</p>
+ <a href="#games"><button class="btn">اكتشف الألعاب 🎮</button></a>
 </div>
+
 <section id="games">
-<h2>🎯 ألعابنا</h2>
-<div class="card">
-<h2>🏃 قفزة المغامر</h2>
-<p id="score">النقاط: 0</p>
-<button onclick="jump()">اقفز!</button>
-</div>
-<div class="card">
-<h2>⚽ ألعاب كرة القدم</h2>
-<p>قريباً...</p>
-</div>
-<div class="card">
-<h2>🧩 ألعاب الألغاز</h2>
-<p>قريباً...</p>
-</div>
+ <h2>🎮 مكتبة الألعاب</h2>
+ <input class="search" id="search" placeholder="ابحث عن لعبة..." oninput="filterGames()">
+ <div class="filters">
+  <button class="active" onclick="choose('all',this)">الكل</button>
+  <button onclick="choose('adventure',this)">مغامرات</button>
+  <button onclick="choose('sport',this)">رياضة</button>
+  <button onclick="choose('puzzle',this)">ألغاز</button>
+ </div>
+
+ <div class="games" id="gameList">
+  <div class="card" data-type="adventure">
+   <div class="game-icon">🏃</div>
+   <h3>قفزة المغامر</h3>
+   <p>اضغط على الزر واجمع النقاط!</p>
+   <button class="btn" onclick="play()">العب الآن</button>
+  </div>
+
+  <div class="card" data-type="sport">
+   <div class="game-icon">⚽</div>
+   <h3>تحدي كرة القدم</h3>
+   <p>لعبة رياضية قادمة قريباً.</p>
+   <button class="btn" disabled>قريباً</button>
+  </div>
+
+  <div class="card" data-type="puzzle">
+   <div class="game-icon">🧩</div>
+   <h3>عالم الألغاز</h3>
+   <p>اختبر ذكاءك في تحديات ممتعة.</p>
+   <button class="btn" disabled>قريباً</button>
+  </div>
+ </div>
+
+ <div class="card" id="playArea" style="display:none;text-align:center;margin-top:25px">
+  <h2>🏃 قفزة المغامر</h2>
+  <div id="jump">🦸</div>
+  <p>نقاطك: <span id="score">0</span></p>
+  <button class="btn" onclick="play()">اقفز!</button>
+  <button class="btn" onclick="closeGame()">إغلاق</button>
+ </div>
 </section>
+
+<section id="about">
+ <h2>من نحن؟</h2>
+ <p>KHADIM منصة ألعاب تهدف إلى جمع المتعة والمغامرة في مكان واحد.</p>
+ <p>هذا الموقع مشروع قابل للتطوير وإضافة ألعاب جديدة إليه.</p>
+</section>
+
 <footer>© 2026 KHADIM - جميع الحقوق محفوظة</footer>
+
 <script>
 let points=0;
-function jump(){
-points++;
-document.getElementById('score').textContent='النقاط: '+points;
+function play(){
+ document.getElementById('playArea').style.display='block';
+ points++;
+ document.getElementById('score').textContent=points;
+}
+function closeGame(){
+ document.getElementById('playArea').style.display='none';
+}
+let category='all';
+function choose(type,button){
+ category=type;
+ document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
+ button.classList.add('active');
+ filterGames();
+}
+function filterGames(){
+ let q=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('#gameList .card').forEach(card=>{
+ let matchCategory=category==='all'||card.dataset.type===category;
+ let matchText=card.innerText.toLowerCase().includes(q);
+ card.style.display=matchCategory&&matchText?'block':'none';
+ });
 }
 </script>
 </body>
