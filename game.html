@@ -1,0 +1,606 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>KHADIM ADVENTURE 3.0</title>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:#111;color:white;font-family:Arial;touch-action:none}
+canvas{display:block}
+
+#menu{
+position:fixed;inset:0;z-index:10;
+display:flex;flex-direction:column;
+align-items:center;justify-content:center;gap:18px;
+background:linear-gradient(#071525dd,#071525ee);
+text-align:center;padding:20px
+}
+#menu h1{font-size:36px;color:#ffd447;margin:0}
+#menu p{font-size:17px}
+.world-button{
+width:220px;padding:16px;border:0;border-radius:14px;
+font-size:19px;font-weight:bold;color:white
+}
+#forestButton{background:#168b50}
+#desertButton{background:#bd782b}
+
+#hud{
+position:fixed;top:12px;right:12px;z-index:4;
+display:none;flex-direction:column;gap:9px;
+pointer-events:none
+}
+.hud-item{
+background:#071525d9;border:1px solid #ffffff55;
+padding:10px 14px;border-radius:12px;font-size:16px
+}
+#mission{
+position:fixed;top:12px;left:12px;z-index:4;
+display:none;background:#071525d9;
+padding:10px 13px;border-radius:12px;font-size:14px
+}
+
+#controls{
+position:fixed;bottom:22px;left:0;right:0;
+z-index:5;display:none;justify-content:space-between;
+align-items:end;padding:0 22px;pointer-events:none
+}
+#joystick{
+width:140px;height:140px;border-radius:50%;
+background:#dceaff33;border:3px solid #ffffff88;
+position:relative;touch-action:none;pointer-events:auto
+}
+#stick{
+width:58px;height:58px;border-radius:50%;
+background:linear-gradient(145deg,#fff,#8194aa);
+border:3px solid white;position:absolute;
+left:50%;top:50%;transform:translate(-50%,-50%);
+box-shadow:0 4px 12px #0008;pointer-events:none
+}
+#jump{
+width:82px;height:82px;border-radius:50%;
+border:3px solid white;background:linear-gradient(145deg,#ffcf42,#e87917);
+color:white;font-size:30px;font-weight:bold;
+touch-action:none;pointer-events:auto
+}
+
+#message{
+display:none;position:fixed;z-index:8;top:40%;left:50%;
+transform:translate(-50%,-50%);
+background:#071525ee;padding:25px;border-radius:18px;
+text-align:center;width:min(85%,340px);
+border:2px solid #ffd447
+}
+#message button{
+border:0;border-radius:10px;background:#168b50;
+color:white;padding:12px 25px;font-size:17px
+}
+</style>
+</head>
+
+<body>
+
+<div id="menu">
+<h1>KHADIM ADVENTURE 3.0</h1>
+<p>اختر عالم المغامرة!</p>
+<button class="world-button" id="forestButton">🌳 عالم الغابة</button>
+<button class="world-button" id="desertButton">🏜️ عالم الصحراء</button>
+<p>اجمع 10 عملات ذهبية للفوز!</p>
+</div>
+
+<div id="hud">
+<div class="hud-item">🪙 العملات: <span id="coins">0</span>/10</div>
+<div class="hud-item">❤️ الأرواح: 3</div>
+</div>
+
+<div id="mission">🎯 المهمة: اجمع 10 عملات</div>
+
+<div id="controls">
+<div id="joystick"><div id="stick"></div></div>
+<button id="jump">⬆</button>
+</div>
+
+<div id="message">
+<h2 id="messageTitle">أحسنت!</h2>
+<p id="messageText"></p>
+<button onclick="location.reload()">العب من جديد</button>
+</div>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+/* المشهد */
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb,35,105);
+
+const camera = new THREE.PerspectiveCamera(
+65,window.innerWidth/window.innerHeight,0.1,200
+);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+/* الإضاءة */
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x52634a,2));
+
+const sunlight=new THREE.DirectionalLight(0xffffff,2.2);
+sunlight.position.set(-15,25,15);
+sunlight.castShadow=true;
+sunlight.shadow.mapSize.set(1024,1024);
+scene.add(sunlight);
+
+/* المواد */
+
+const mat={
+green:new THREE.MeshStandardMaterial({color:0x248b42}),
+brown:new THREE.MeshStandardMaterial({color:0x754323}),
+gold:new THREE.MeshStandardMaterial({color:0xffd21c,metalness:.8,roughness:.2}),
+skin:new THREE.MeshStandardMaterial({color:0xf0bd91}),
+blue:new THREE.MeshStandardMaterial({color:0x2474d2}),
+black:new THREE.MeshStandardMaterial({color:0x20232b}),
+white:new THREE.MeshStandardMaterial({color:0xffffff})
+};
+
+/* متغيرات */
+
+let player;
+let coinsList=[];
+let started=false;
+let collected=0;
+let jumpVelocity=0;
+let onGround=true;
+let walkTime=0;
+
+const speed=8;
+const gravity=22;
+const clock=new THREE.Clock();
+
+const keys={up:false,down:false,left:false,right:false};
+
+/* الأرض والعالم */
+
+function createWorld(type){
+const desert=type==="desert";
+
+scene.background=new THREE.Color(desert?0xf2c477:0x87ceeb);
+scene.fog.color=scene.background;
+
+const ground=new THREE.Mesh(
+new THREE.PlaneGeometry(150,150),
+new THREE.MeshStandardMaterial({
+color:desert?0xd5ad68:0x397b35,
+roughness:1
+})
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.08;
+ground.receiveShadow=true;
+scene.add(ground);
+
+/* الأشجار أو الصبار */
+
+for(let i=0;i<65;i++){
+const x=(Math.random()-.5)*85;
+const z=-Math.random()*100+20;
+
+if(Math.abs(x)<4 && z<5 && z>-60)continue;
+
+if(desert)createCactus(x,z);
+else createTree(x,z);
+}
+
+/* العملات */
+
+for(let i=0;i<15;i++){
+const coin=new THREE.Mesh(
+new THREE.TorusGeometry(.42,.13,12,24),
+mat.gold
+);
+coin.position.set((Math.random()-.5)*13,1.2,-7-i*4);
+coin.rotation.x=Math.PI/2;
+coin.castShadow=true;
+scene.add(coin);
+coinsList.push(coin);
+}
+}
+
+/* الأشجار */
+
+function createTree(x,z){
+const tree=new THREE.Group();
+
+const trunk=new THREE.Mesh(
+new THREE.CylinderGeometry(.3,.45,3,8),mat.brown
+);
+trunk.position.y=1.5;
+trunk.castShadow=true;
+tree.add(trunk);
+
+const leaves=new THREE.Mesh(
+new THREE.ConeGeometry(2,4,8),mat.green
+);
+leaves.position.y=4;
+leaves.castShadow=true;
+tree.add(leaves);
+
+tree.position.set(x,0,z);
+scene.add(tree);
+}
+
+/* الصبار */
+
+function createCactus(x,z){
+const cactus=new THREE.Group();
+
+const body=new THREE.Mesh(
+new THREE.CylinderGeometry(.4,.5,3,8),
+new THREE.MeshStandardMaterial({color:0x287c3c})
+);
+body.position.y=1.5;
+cactus.add(body);
+
+const arm=new THREE.Mesh(
+new THREE.BoxGeometry(.8,.35,.35),
+new THREE.MeshStandardMaterial({color:0x287c3c})
+);
+arm.position.set(.55,1.8,0);
+cactus.add(arm);
+
+cactus.position.set(x,0,z);
+scene.add(cactus);
+}
+
+/* اللاعب */
+
+function createPlayer(){
+player=new THREE.Group();
+
+const body=new THREE.Mesh(
+new THREE.BoxGeometry(.85,1.05,.55),mat.blue
+);
+body.position.y=1.25;
+body.castShadow=true;
+player.add(body);
+
+const head=new THREE.Mesh(
+new THREE.SphereGeometry(.42,20,20),mat.skin
+);
+head.position.y=2.05;
+head.castShadow=true;
+player.add(head);
+
+const hair=new THREE.Mesh(
+new THREE.SphereGeometry(.43,16,12),mat.black
+);
+hair.scale.y=.45;
+hair.position.y=2.34;
+player.add(hair);
+
+/* العينان */
+
+for(const x of [-.15,.15]){
+const eye=new THREE.Mesh(
+new THREE.SphereGeometry(.055,8,8),mat.white
+);
+eye.position.set(x,2.08,.36);
+player.add(eye);
+}
+
+/* الذراعان */
+
+const arms=[];
+for(const x of [-.55,.55]){
+const arm=new THREE.Mesh(
+new THREE.BoxGeometry(.22,.85,.25),mat.skin
+);
+arm.position.set(x,1.25,0);
+arm.castShadow=true;
+player.add(arm);
+arms.push(arm);
+}
+
+/* الساقان */
+
+const legs=[];
+for(const x of [-.23,.23]){
+const leg=new THREE.Mesh(
+new THREE.BoxGeometry(.28,.75,.32),mat.black
+);
+leg.position.set(x,.4,0);
+leg.castShadow=true;
+player.add(leg);
+legs.push(leg);
+}
+
+player.userData.legs=legs;
+player.userData.arms=arms;
+player.position.set(0,0,3);
+scene.add(player);
+}
+
+/* بدء اللعبة */
+
+function startGame(type){
+if(started)return;
+
+started=true;
+document.getElementById("menu").style.display="none";
+document.getElementById("hud").style.display="flex";
+document.getElementById("mission").style.display="block";
+document.getElementById("controls").style.display="flex";
+
+createWorld(type);
+createPlayer();
+
+camera.position.set(0,5,11);
+camera.lookAt(player.position);
+}
+
+document.getElementById("forestButton").onclick=()=>startGame("forest");
+document.getElementById("desertButton").onclick=()=>startGame("desert");
+
+/* عصا التحكم */
+
+const joystick=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+
+let joyX=0,joyY=0,dragging=false;
+
+function resetJoystick(){
+dragging=false;
+joyX=0;
+joyY=0;
+stick.style.left="50%";
+stick.style.top="50%";
+}
+
+joystick.addEventListener("pointerdown",e=>{
+e.preventDefault();
+dragging=true;
+joystick.setPointerCapture(e.pointerId);
+updateJoystick(e);
+});
+
+joystick.addEventListener("pointermove",e=>{
+if(dragging){
+e.preventDefault();
+updateJoystick(e);
+}
+});
+
+joystick.addEventListener("pointerup",resetJoystick);
+joystick.addEventListener("pointercancel",resetJoystick);
+joystick.addEventListener("lostpointercapture",resetJoystick);
+
+function updateJoystick(e){
+const rect=joystick.getBoundingClientRect();
+const cx=rect.width/2;
+const cy=rect.height/2;
+
+let x=e.clientX-rect.left-cx;
+let y=e.clientY-rect.top-cy;
+
+const max=42;
+const distance=Math.hypot(x,y);
+
+if(distance>max){
+x=x/distance*max;
+y=y/distance*max;
+}
+
+joyX=x/max;
+joyY=y/max;
+
+stick.style.left=(cx+x)+"px";
+stick.style.top=(cy+y)+"px";
+}
+
+/* القفز */
+
+function jump(){
+if(onGround&&started){
+jumpVelocity=9;
+onGround=false;
+}
+}
+
+document.getElementById("jump").addEventListener("pointerdown",e=>{
+e.preventDefault();
+jump();
+});
+
+/* الكمبيوتر */
+
+window.addEventListener("keydown",e=>{
+if(e.code==="ArrowUp"||e.code==="KeyW")keys.up=true;
+if(e.code==="ArrowDown"||e.code==="KeyS")keys.down=true;
+if(e.code==="ArrowLeft"||e.code==="KeyA")keys.left=true;
+if(e.code==="ArrowRight"||e.code==="KeyD")keys.right=true;
+if(e.code==="Space"){e.preventDefault();jump();}
+});
+
+window.addEventListener("keyup",e=>{
+if(e.code==="ArrowUp"||e.code==="KeyW")keys.up=false;
+if(e.code==="ArrowDown"||e.code==="KeyS")keys.down=false;
+if(e.code==="ArrowLeft"||e.code==="KeyA")keys.left=false;
+if(e.code==="ArrowRight"||e.code==="KeyD")keys.right=false;
+});
+
+window.addEventListener("blur",()=>{
+Object.keys(keys).forEach(k=>keys[k]=false);
+resetJoystick();
+});
+
+/* العملات */
+
+function updateCoins(dt){
+for(let i=coinsList.length-1;i>=0;i--){
+const coin=coinsList[i];
+coin.rotation.z+=dt*2.5;
+
+const distance=Math.hypot(
+player.position.x-coin.position.x,
+player.position.z-coin.position.z
+);
+
+if(distance<1.25){
+scene.remove(coin);
+coinsList.splice(i,1);
+collected++;
+document.getElementById("coins").textContent=collected;
+
+if(collected>=10){
+showMessage("🏆 فزت بالمغامرة!","جمعت 10 عملات ذهبية. أحسنت!");
+}
+}
+}
+}
+
+function showMessage(title,text){
+document.getElementById("messageTitle").textContent=title;
+document.getElementById("messageText").textContent=text;
+document.getElementById("message").style.display="block";
+started=false;
+resetJoystick();
+}
+
+/* حلقة اللعبة */
+
+function animate(){
+requestAnimationFrame(animate);
+const dt=Math.min(clock.getDelta(),.05);
+
+if(started&&player){
+
+let dx=joyX;
+let dz=joyY;
+
+if(keys.left)dx-=1;
+if(keys.right)dx+=1;
+if(keys.up)dz-=1;
+if(keys.down)dz+=1;
+
+const len=Math.hypot(dx,dz);
+if(len>1){dx/=len;dz/=len;}
+
+const moving=Math.hypot(dx,dz)>.08;
+
+if(moving){
+
+/*
+اتجاه الحركة بالنسبة إلى اتجاه الكاميرا.
+هذا يجعل العصا للأعلى تعني التقدم إلى الأمام،
+واليمين واليسار تعنيان التحرك حول اتجاه الكاميرا.
+*/
+
+const forward=new THREE.Vector3(
+-Math.sin(camera.rotation.y),
+0,
+-Math.cos(camera.rotation.y)
+);
+
+const right=new THREE.Vector3(
+Math.cos(camera.rotation.y),
+0,
+-Math.sin(camera.rotation.y)
+);
+
+const move=new THREE.Vector3()
+.addScaledVector(right,dx)
+.addScaledVector(forward,-dz);
+
+if(move.length()>0)move.normalize();
+
+player.position.addScaledVector(move,speed*dt);
+
+/* توجيه وجه اللاعب نحو اتجاه الحركة */
+
+player.rotation.y=Math.atan2(move.x,move.z);
+
+walkTime+=dt*11;
+const swing=Math.sin(walkTime)*.55;
+
+player.userData.legs[0].rotation.x=swing;
+player.userData.legs[1].rotation.x=-swing;
+player.userData.arms[0].rotation.x=-swing*.7;
+player.userData.arms[1].rotation.x=swing*.7;
+
+}else{
+player.userData.legs.forEach(leg=>leg.rotation.x*=.8);
+player.userData.arms.forEach(arm=>arm.rotation.x*=.8);
+}
+
+/* حدود العالم */
+
+player.position.x=THREE.MathUtils.clamp(player.position.x,-35,35);
+player.position.z=THREE.MathUtils.clamp(player.position.z,-65,20);
+
+/* الجاذبية */
+
+if(!onGround){
+jumpVelocity-=gravity*dt;
+player.position.y+=jumpVelocity*dt;
+
+if(player.position.y<=0){
+player.position.y=0;
+jumpVelocity=0;
+onGround=true;
+}
+}
+
+/* الكاميرا: خلف اللاعب دائماً */
+
+const cameraDistance=7;
+const cameraHeight=4;
+
+/*
+اللاعب يتجه إلى الأمام نحو -Z عندما تكون زاويته صفراً.
+لذلك توضع الكاميرا خلفه في الاتجاه المعاكس.
+*/
+
+const cameraOffset=new THREE.Vector3(
+-Math.sin(player.rotation.y)*cameraDistance,
+cameraHeight,
+-Math.cos(player.rotation.y)*cameraDistance
+);
+
+const targetCamera=player.position.clone().add(cameraOffset);
+
+camera.position.lerp(
+targetCamera,
+1-Math.pow(.001,dt)
+);
+
+const lookTarget=player.position.clone();
+lookTarget.y+=1.5;
+camera.lookAt(lookTarget);
+
+updateCoins(dt);
+}
+
+renderer.render(scene,camera);
+}
+
+animate();
+
+/* تغيير حجم الشاشة */
+
+window.addEventListener("resize",()=>{
+camera.aspect=window.innerWidth/window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+</script>
+</body>
+</html>
