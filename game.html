@@ -3,69 +3,77 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KHADIM ADVENTURE 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>KHADIM ADVENTURE 2.0</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101820;color:white;font-family:Arial;text-align:center;overflow:hidden}
-#game{position:fixed;inset:0}
+body{margin:0;overflow:hidden;background:#101820;color:white;font-family:Arial}
 canvas{display:block}
-.panel{position:fixed;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;background:#07121dcc;padding:20px}
-.card{background:#182b38;padding:25px;border-radius:22px;width:min(390px,95%);box-shadow:0 8px 35px #0009}
-h1{color:#ffd34e;margin:5px}
-button{border:0;border-radius:13px;padding:13px 20px;margin:6px;font-size:17px;font-weight:bold;cursor:pointer;background:#ffc83d;color:#222}
-button:active{transform:scale(.95)}
-.world{display:inline-block;width:44%;padding:8px;background:#294455;border-radius:14px;cursor:pointer;margin:5px}
-.world img{width:100%;height:85px;object-fit:cover;border-radius:10px}
+.panel{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#08131ddd;padding:15px}
+.card{background:#1b3040;border:1px solid #456071;border-radius:22px;padding:22px;width:min(400px,95%);text-align:center}
+h1{color:#ffd34e;font-size:30px;margin:5px}
+button{border:0;border-radius:13px;background:#ffc83d;color:#17212a;padding:13px 18px;font-weight:bold;font-size:17px;margin:5px;cursor:pointer}
+button:active{transform:scale(.94)}
+.world{display:inline-block;width:43%;padding:10px;background:#30495a;border-radius:13px;margin:5px;cursor:pointer}
 .world.selected{outline:3px solid #ffd34e}
-#hud{position:fixed;z-index:3;top:12px;left:10px;right:10px;display:none;justify-content:space-between;pointer-events:none;font-weight:bold;font-size:17px;text-shadow:0 2px 4px black}
-#controls{position:fixed;z-index:4;bottom:20px;left:0;right:0;display:none;justify-content:space-between;padding:0 20px}
-#controls button{width:65px;height:65px;border-radius:50%;font-size:25px;opacity:.9;touch-action:none}
-#message{font-size:14px;color:#c8d6df}
+.world img{width:100%;height:85px;object-fit:cover;border-radius:9px}
+#hud{position:fixed;top:10px;left:8px;right:8px;z-index:4;display:none;justify-content:space-between;gap:5px;pointer-events:none}
+.stat{background:#102331d9;padding:9px;border-radius:10px;font-weight:bold}
+#controls{position:fixed;bottom:15px;left:0;right:0;z-index:5;display:none;justify-content:space-between;padding:0 15px;pointer-events:none}
+.pad{display:grid;grid-template-columns:55px 55px 55px;grid-template-rows:55px 55px;gap:4px}
+#controls button{width:55px;height:55px;padding:0;border-radius:50%;font-size:23px;touch-action:none;pointer-events:auto;opacity:.85}
+#up{grid-column:2}
+#left{grid-column:1;grid-row:2}
+#down{grid-column:2;grid-row:2}
+#right{grid-column:3;grid-row:2}
+#jump{align-self:end;width:70px!important;height:70px!important}
+#notice{position:fixed;z-index:6;top:65px;left:50%;transform:translateX(-50%);background:#142b3b;padding:9px 15px;border-radius:10px;display:none}
 </style>
 </head>
 <body>
-<div id="game"></div>
 
 <div id="hud">
- <span>❤️ <b id="lives">3</b></span>
- <span>💎 <b id="coins">0</b></span>
- <span>🏆 المرحلة <b id="level">1</b></span>
+ <span class="stat">💎 <b id="coins">0</b></span>
+ <span class="stat">❤️ <b id="lives">3</b></span>
+ <span class="stat">🏆 <b id="mission">0/10</b></span>
 </div>
 
+<div id="notice"></div>
+
 <div id="controls">
- <div>
+ <div class="pad">
+  <button id="up">⬆️</button>
   <button id="left">⬅️</button>
+  <button id="down">⬇️</button>
   <button id="right">➡️</button>
  </div>
- <button id="jump">⬆️</button>
+ <button id="jump">⬆</button>
 </div>
 
 <div class="panel" id="menu">
  <div class="card">
   <h1>KHADIM</h1>
-  <h2>ADVENTURE 3D</h2>
-  <p>اختر عالم مغامرتك 🌍</p>
-  <div>
-   <div class="world selected" id="forest">
-    <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=400">
-    🌳 الغابة
-   </div>
-   <div class="world" id="desert">
-    <img src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=400">
-    🏜️ الصحراء
-   </div>
+  <h2>ADVENTURE 2.0</h2>
+  <p>اختر عالم المغامرة</p>
+  <div class="world selected" id="forest">
+   <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=400">
+   🌳 الغابة
   </div>
-  <button id="start">ابدأ المغامرة ▶</button>
-  <p id="message">اجمع العملات وتجنب العوائق!</p>
+  <div class="world" id="desert">
+   <img src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=400">
+   🏜️ الصحراء
+  </div>
+  <p>استكشف العالم واجمع الكنوز!</p>
+  <button id="start">ابدأ المغامرة 🚀</button>
  </div>
 </div>
 
-<div class="panel" id="over" style="display:none">
+<div class="panel" id="win" style="display:none">
  <div class="card">
-  <h1>انتهت المغامرة!</h1>
-  <h2>💎 العملات: <span id="finalCoins">0</span></h2>
-  <button id="again">العب مرة أخرى 🔄</button>
+  <h1>أحسنت! 🏆</h1>
+  <h2>أكملت المهمة الأولى!</h2>
+  <p>لقد جمعت 10 عملات.</p>
+  <button id="continue">متابعة الاستكشاف</button>
   <button id="home">القائمة الرئيسية</button>
  </div>
 </div>
@@ -75,151 +83,288 @@ import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,18,75);
+scene.background=new THREE.Color(0x83c9ed);
+scene.fog=new THREE.Fog(0x83c9ed,35,100);
 
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,150);
-camera.position.set(0,5,10);
-camera.lookAt(0,1,0);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,180);
+camera.position.set(0,5,9);
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
-document.querySelector("#game").appendChild(renderer.domElement);
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x53634a,2));
-const sun=new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(-4,10,5);
+const sun=new THREE.DirectionalLight(0xffffff,2.2);
+sun.position.set(-20,35,15);
 sun.castShadow=true;
 scene.add(sun);
 
-const mat=(color)=>new THREE.MeshStandardMaterial({color});
-const green=mat(0x286b36),brown=mat(0x704323);
-const sand=mat(0xd8b36b),dark=mat(0x5b4228);
-const gold=mat(0xffd21f),white=mat(0xffffff);
+const material=c=>new THREE.MeshStandardMaterial({color:c});
+const green=material(0x24763c);
+const brown=material(0x704326);
+const gold=material(0xffd52b);
 
-let player,ground,world="forest";
-let objects=[],decor=[];
-let playing=false,coins=0,lives=3,level=1;
-let lane=0,vy=0,jumping=false;
-let spawnTimer=0,scoreTimer=0,last=0;
+let player,world="forest",playing=false;
+let coins=0,lives=3,chests=0;
+let items=[],environment=[];
+let keys={},vy=0,onGround=true;
+let speed=8,walkTime=0;
+let messageTimer;
 
-function box(w,h,d,material,x,y,z){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
- m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
- scene.add(m);return m;
+function makeBox(w,h,d,color,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(color));
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ scene.add(m);
+ return m;
 }
 
 function makePlayer(){
  player=new THREE.Group();
- const body=box(.65,.95,.45,mat(0x19a85b),0,.8,0);
- body.position.y=.8;
- const head=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),mat(0xffc48a));
- head.position.y=1.48;
- player.add(body,head);
+
+ const torso=new THREE.Mesh(
+  new THREE.BoxGeometry(.65,.85,.38),material(0x168e58));
+ torso.position.y=1.05;
+ torso.castShadow=true;
+ player.add(torso);
+
+ const head=new THREE.Mesh(
+  new THREE.SphereGeometry(.27,20,16),material(0xffc18d));
+ head.position.y=1.68;
+ player.add(head);
+
+ const hair=new THREE.Mesh(
+  new THREE.SphereGeometry(.28,16,10),
+  material(0x302018));
+ hair.scale.y=.48;
+ hair.position.y=1.86;
+ player.add(hair);
+
+ const arms=[],legs=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Mesh(
+   new THREE.BoxGeometry(.19,.65,.2),material(0xffc18d));
+  arm.position.set(side*.43,1.08,0);
+  player.add(arm);arms.push(arm);
+
+  const leg=new THREE.Mesh(
+   new THREE.BoxGeometry(.23,.65,.25),material(0x263c8b));
+  leg.position.set(side*.19,.35,0);
+  player.add(leg);legs.push(leg);
+ }
+ player.userData={arms,legs};
  scene.add(player);
 }
 
 function clearWorld(){
- for(const o of [...objects,...decor])scene.remove(o);
- objects=[];decor=[];
- if(ground)scene.remove(ground);
+ for(const o of [...items,...environment])scene.remove(o);
+ items=[];environment=[];
  if(player)scene.remove(player);
 }
 
-function makeWorld(type){
+function createWorld(type){
  clearWorld();
  world=type;
- const isForest=type==="forest";
- const floorMat=isForest?green:sand;
- ground=new THREE.Mesh(new THREE.PlaneGeometry(15,130),floorMat);
+
+ const forest=type==="forest";
+ const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(110,110),
+  material(forest?0x347e43:0xd6b36c));
  ground.rotation.x=-Math.PI/2;
- ground.position.set(0,-.05,-45);
- ground.receiveShadow=true;scene.add(ground);
- scene.background=new THREE.Color(isForest?0x87ceeb:0xf4bd76);
+ ground.position.y=-.08;
+ ground.receiveShadow=true;
+ scene.add(ground);
+ environment.push(ground);
+
+ scene.background=new THREE.Color(forest?0x83c9ed:0xf4c27b);
  scene.fog.color.copy(scene.background);
 
- const road=box(7,.08,130,isForest?mat(0x536c4a):mat(0xb88d4c),0,0,-45);
- decor.push(road);
+ // Paths
+ const path=makeBox(5,.03,100,forest?0x9c865a:0xb78d4f,0,-.045,0);
+ environment.push(path);
 
- for(let i=0;i<36;i++){
-  const z=-i*3.8;
-  for(const side of [-1,1]){
-   if(isForest){
-    const trunk=box(.35,1.5,.35,brown,side*5,.75,z);
-    const top=new THREE.Mesh(new THREE.ConeGeometry(1.2,2.6,8),green);
-    top.position.set(side*5,2.4,z);scene.add(top);decor.push(trunk,top);
+ // Nature and scenery
+ for(let i=0;i<85;i++){
+  const x=(Math.random()-.5)*95;
+  const z=(Math.random()-.5)*95;
+  if(Math.abs(x)<5&&Math.abs(z)<7)continue;
+
+  if(forest){
+   const trunk=makeBox(.55,2,.55,0x704326,x,1,z);
+   const leaves=new THREE.Mesh(
+    new THREE.ConeGeometry(1.65,3.5,8),green);
+   leaves.position.set(x,3.4,z);
+   leaves.castShadow=true;
+   scene.add(leaves);
+   environment.push(trunk,leaves);
+  }else{
+   if(Math.random()<.65){
+    const dune=new THREE.Mesh(
+     new THREE.SphereGeometry(1,12,8),
+     material(0xe4c27e));
+    dune.scale.set(3,.5,2);
+    dune.position.set(x,.1,z);
+    scene.add(dune);
+    environment.push(dune);
    }else{
-    const cactus=box(.35,1.6,.35,mat(0x327c43),side*5,.8,z);
-    decor.push(cactus);
+    const cactus=makeBox(.35,1.8,.35,0x327b43,x,.9,z);
+    environment.push(cactus);
    }
   }
  }
- makePlayer();
- player.position.z=2;
-}
 
-function addObstacle(){
- const laneChoice=Math.floor(Math.random()*3)-1;
- const isCoin=Math.random()<.48;
- let obj;
- if(isCoin){
-  obj=new THREE.Mesh(new THREE.TorusGeometry(.38,.12,10,20),gold);
-  obj.position.y=1.1;
- }else{
-  obj=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,.9),
-   mat(world==="forest"?0x8b4a26:0x684c32));
-  obj.position.y=.55;
+ // Decorative rocks
+ for(let i=0;i<22;i++){
+  const rock=new THREE.Mesh(
+   new THREE.DodecahedronGeometry(.6),
+   material(forest?0x777d75:0x94764e));
+  rock.position.set((Math.random()-.5)*80,.3,(Math.random()-.5)*80);
+  rock.scale.set(1,.7,1.2);
+  scene.add(rock);environment.push(rock);
  }
- obj.position.x=laneChoice*2;
- obj.position.z=-48;
- obj.userData={coin:isCoin};
- scene.add(obj);objects.push(obj);
+
+ makePlayer();
+ player.position.set(0,0,0);
 }
 
-function startGame(){
- coins=0;lives=3;level=1;lane=0;vy=0;jumping=false;
- spawnTimer=0;scoreTimer=0;
- makeWorld(world);
- document.querySelector("#menu").style.display="none";
- document.querySelector("#over").style.display="none";
- document.querySelector("#hud").style.display="flex";
- document.querySelector("#controls").style.display="flex";
- updateHUD();playing=true;
+function addCoin(x,z){
+ const coin=new THREE.Mesh(
+  new THREE.TorusGeometry(.42,.13,10,24),gold);
+ coin.position.set(x,1,z);
+ coin.rotation.y=Math.PI/2;
+ coin.castShadow=true;
+ scene.add(coin);
+ coin.userData={kind:"coin"};
+ items.push(coin);
+}
+
+function addChest(x,z){
+ const chest=new THREE.Group();
+ const base=new THREE.Mesh(
+  new THREE.BoxGeometry(1,.65,.7),material(0x87501f));
+ base.position.y=.35;
+ chest.add(base);
+ const lid=new THREE.Mesh(
+  new THREE.BoxGeometry(1,.23,.7),material(0xc58b30));
+ lid.position.y=.78;
+ chest.add(lid);
+ const lock=new THREE.Mesh(
+  new THREE.BoxGeometry(.16,.2,.08),gold);
+ lock.position.set(0,.52,.39);
+ chest.add(lock);
+ chest.position.set(x,0,z);
+ chest.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+ scene.add(chest);
+ chest.userData={kind:"chest"};
+ items.push(chest);
+}
+
+function populateItems(){
+ // Coins arranged around the map
+ for(let i=0;i<45;i++){
+  let x=(Math.random()-.5)*48;
+  let z=(Math.random()-.5)*48;
+  if(Math.abs(x)<3&&Math.abs(z)<5)x+=8;
+  addCoin(x,z);
+ }
+ // Treasure chests
+ addChest(12,-10);
+ addChest(-17,14);
+ addChest(20,24);
+}
+
+function showNotice(text){
+ const n=document.querySelector("#notice");
+ n.textContent=text;
+ n.style.display="block";
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>n.style.display="none",2200);
 }
 
 function updateHUD(){
  document.querySelector("#coins").textContent=coins;
  document.querySelector("#lives").textContent=lives;
- document.querySelector("#level").textContent=level;
+ document.querySelector("#mission").textContent=Math.min(coins,10)+"/10";
 }
 
-function endGame(){
- playing=false;
- document.querySelector("#controls").style.display="none";
- document.querySelector("#hud").style.display="none";
- document.querySelector("#finalCoins").textContent=coins;
- document.querySelector("#over").style.display="flex";
-}
+function startGame(){
+ coins=0;lives=3;chests=0;
+ vy=0;onGround=true;
+ keys={};
+ createWorld(world);
+ populateItems();
 
-function move(dir){
- if(!playing)return;
- lane=Math.max(-1,Math.min(1,lane+dir));
+ document.querySelector("#menu").style.display="none";
+ document.querySelector("#win").style.display="none";
+ document.querySelector("#hud").style.display="flex";
+ document.querySelector("#controls").style.display="flex";
+ updateHUD();
+ playing=true;
+ showNotice("اجمع 10 عملات لإكمال المهمة! 💎");
 }
 
 function jump(){
- if(playing&&!jumping){vy=8;jumping=true;}
+ if(playing&&onGround){
+  vy=8.5;
+  onGround=false;
+ }
 }
 
-document.querySelector("#left").onpointerdown=()=>move(-1);
-document.querySelector("#right").onpointerdown=()=>move(1);
-document.querySelector("#jump").onpointerdown=jump;
+function collect(o,index){
+ if(o.userData.kind==="coin"){
+  coins++;
+  showNotice("جمعت عملة ذهبية! 💎");
+  if(coins===10){
+   document.querySelector("#win").style.display="flex";
+   playing=false;
+  }
+ }else{
+  chests++;
+  coins+=3;
+  showNotice("وجدت صندوق كنز! +3 عملات 🎁");
+ }
+ scene.remove(o);
+ items.splice(index,1);
+ updateHUD();
+}
+
+function holdButton(id,key){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();keys[key]=true;
+ });
+ const stop=e=>{e.preventDefault();keys[key]=false;};
+ el.addEventListener("pointerup",stop);
+ el.addEventListener("pointercancel",stop);
+ el.addEventListener("lostpointercapture",stop);
+}
+
+holdButton("up","up");
+holdButton("down","down");
+holdButton("left","left");
+holdButton("right","right");
+document.querySelector("#jump").onpointerdown=e=>{
+ e.preventDefault();jump();
+};
 
 addEventListener("keydown",e=>{
- if(e.key==="ArrowLeft"||e.key==="a")move(-1);
- if(e.key==="ArrowRight"||e.key==="d")move(1);
- if(e.key===" "||e.key==="ArrowUp")jump();
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+ if(e.key==="ArrowUp"||e.key==="w")keys.up=true;
+ if(e.key==="ArrowDown"||e.key==="s")keys.down=true;
+ if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
+ if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
+ if(e.key===" "||e.key==="Shift")jump();
+});
+addEventListener("keyup",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")keys.up=false;
+ if(e.key==="ArrowDown"||e.key==="s")keys.down=false;
+ if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
+ if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
 });
 
 document.querySelector("#forest").onclick=()=>{
@@ -232,50 +377,89 @@ document.querySelector("#desert").onclick=()=>{
  document.querySelector("#desert").classList.add("selected");
  document.querySelector("#forest").classList.remove("selected");
 };
-
 document.querySelector("#start").onclick=startGame;
-document.querySelector("#again").onclick=startGame;
+document.querySelector("#continue").onclick=()=>{
+ document.querySelector("#win").style.display="none";
+ playing=true;
+ showNotice("أكمل استكشاف العالم!");
+};
 document.querySelector("#home").onclick=()=>{
- document.querySelector("#over").style.display="none";
+ playing=false;
+ document.querySelector("#win").style.display="none";
+ document.querySelector("#hud").style.display="none";
  document.querySelector("#menu").style.display="flex";
+ document.querySelector("#controls").style.display="none";
 };
 
-function animate(time){
+let last=0;
+function animate(t){
  requestAnimationFrame(animate);
- const dt=Math.min((time-last)/1000,.04);last=time;
+ const dt=Math.min((t-last)/1000,.04);
+ last=t;
 
- if(playing){
-  scoreTimer+=dt;
-  spawnTimer+=dt;
-  if(spawnTimer>Math.max(.55,1.45-level*.07)){
-   addObstacle();spawnTimer=0;
+ if(playing&&player){
+  let dx=0,dz=0;
+  if(keys.left)dx-=1;
+  if(keys.right)dx+=1;
+  if(keys.up)dz-=1;
+  if(keys.down)dz+=1;
+
+  const moving=dx!==0||dz!==0;
+  if(moving){
+   const len=Math.hypot(dx,dz);
+   dx/=len;dz/=len;
+   player.position.x+=dx*speed*dt;
+   player.position.z+=dz*speed*dt;
+   player.rotation.y=Math.atan2(dx,dz);
+   walkTime+=dt*11;
   }
-  if(scoreTimer>18){level++;scoreTimer=0;updateHUD();}
 
-  player.position.x+=(lane*2-player.position.x)*Math.min(1,dt*12);
-  vy-=20*dt;
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-48,48);
+  player.position.z=THREE.MathUtils.clamp(player.position.z,-48,48);
+
+  if(moving){
+   const swing=Math.sin(walkTime)*.65;
+   player.userData.legs[0].rotation.x=swing;
+   player.userData.legs[1].rotation.x=-swing;
+   player.userData.arms[0].rotation.x=-swing*.7;
+   player.userData.arms[1].rotation.x=swing*.7;
+  }else{
+   player.userData.legs.forEach(l=>l.rotation.x=0);
+   player.userData.arms.forEach(a=>a.rotation.x=0);
+  }
+
+  vy-=22*dt;
   player.position.y+=vy*dt;
-  if(player.position.y<0){player.position.y=0;vy=0;jumping=false;}
-  player.rotation.z=lane===-1?.08:lane===1?-.08:0;
-
-  for(let i=objects.length-1;i>=0;i--){
-   const o=objects[i];
-   o.position.z+=(13+level*1.3)*dt;
-   if(o.userData.coin)o.rotation.y+=dt*3;
-   if(Math.abs(o.position.z-player.position.z)<.8&&
-      Math.abs(o.position.x-player.position.x)<.8&&
-      Math.abs(o.position.y-(player.position.y+.8))<1.2){
-    if(o.userData.coin){coins++;updateHUD();}
-    else{
-     lives--;updateHUD();
-     if(lives<=0){scene.remove(o);objects.splice(i,1);endGame();break;}
-    }
-    scene.remove(o);objects.splice(i,1);continue;
-   }
-   if(o.position.z>8){scene.remove(o);objects.splice(i,1);}
+  if(player.position.y<0){
+   player.position.y=0;vy=0;onGround=true;
   }
-  camera.position.x+=(player.position.x*.25-camera.position.x)*dt*2;
+
+  // Third-person follow camera
+  const behind=new THREE.Vector3(
+   Math.sin(player.rotation.y)*7,
+   4.5,
+   Math.cos(player.rotation.y)*7
+  );
+  const desired=player.position.clone().add(behind);
+  desired.y+=1.3;
+  camera.position.lerp(desired,Math.min(1,dt*5));
+  camera.lookAt(player.position.x,player.position.y+1.2,player.position.z);
+
+  // Collect treasure
+  for(let i=items.length-1;i>=0;i--){
+   const o=items[i];
+   if(o.userData.kind==="coin")o.rotation.z+=dt*2.5;
+   if(o.userData.kind==="coin"&&
+      Math.hypot(o.position.x-player.position.x,o.position.z-player.position.z)<1.15&&
+      Math.abs(o.position.y-(player.position.y+1))<1.6){
+    collect(o,i);
+   }else if(o.userData.kind==="chest"&&
+      Math.hypot(o.position.x-player.position.x,o.position.z-player.position.z)<1.5){
+    collect(o,i);
+   }
+  }
  }
+
  renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
