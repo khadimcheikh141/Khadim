@@ -3,144 +3,185 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>KHADIM 3D Adventure</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KHADIM - 3D Adventure</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d18;color:white;font-family:Arial;overflow:hidden}
-header{height:58px;background:#111a2b;display:flex;align-items:center;justify-content:space-between;padding:0 15px}
-.logo{color:#55e6a5;font-size:22px;font-weight:bold}
-a{color:#55e6a5;text-decoration:none}
-#game{width:100%;height:calc(100dvh - 58px);display:block;touch-action:none}
-#hud{position:absolute;top:72px;left:15px;right:15px;display:flex;justify-content:space-between;pointer-events:none}
-.panel{background:#101a2ddd;padding:10px 16px;border-radius:12px}
-#controls{position:absolute;bottom:22px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;direction:ltr}
-.control{width:65px;height:65px;border:1px solid #55e6a5;background:#14243bdd;color:white;border-radius:18px;font-size:27px;touch-action:none}
-#jump{width:85px;background:#55e6a5;color:#07120e;font-weight:bold}
-#overlay{position:absolute;inset:58px 0 0;background:#07101bdc;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+body{margin:0;background:#090e19;color:white;font-family:Arial}
+header{padding:18px 6%;background:#111a2b;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;color:#55e6a5;font-weight:bold}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 20px;font-weight:bold}
+.primary{background:#55e6a5;color:#07120e}
+.hero{text-align:center;padding:65px 15px;background:linear-gradient(130deg,#193d4b,#101326)}
+.hero h1{font-size:42px}
+.hero span{color:#55e6a5}
+.hero p{color:#ccd5e0;line-height:1.8}
+section{padding:30px 6%}
+h2{color:#55e6a5}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.card{background:#151f32;padding:20px;border-radius:15px}
+.emoji{font-size:45px}
+#gameSection{display:none}
+#game{height:65vh;min-height:350px;width:100%;background:#91c9e8;border-radius:12px;overflow:hidden;position:relative;touch-action:none}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;z-index:2}
+.panel{background:#101a2ddd;padding:10px;border-radius:10px}
+#controls{position:absolute;bottom:15px;left:0;right:0;display:flex;justify-content:space-between;padding:0 15px;z-index:3;direction:ltr}
+.control{background:#14243ddd;color:white;border:1px solid #55e6a5;font-size:23px;width:65px;height:60px;touch-action:none}
+#jump{background:#55e6a5;color:#07120e}
+#overlay{position:absolute;inset:0;background:#07101bdc;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;z-index:4}
 #overlay.hidden{display:none}
-.box{background:#142139;padding:30px;border-radius:20px;max-width:340px;width:100%}
-.box h1{color:#55e6a5}
-.start{border:0;background:#55e6a5;color:#07120e;padding:13px 25px;border-radius:10px;font-size:17px;font-weight:bold}
-small{color:#b5c1d2;line-height:1.8}
-@media(min-width:800px){
- #controls{max-width:650px;margin:auto}
- .control{width:75px;height:75px}
-}
+.box{background:#142139;padding:25px;border-radius:18px;max-width:330px;width:100%}
+#overlay h2{font-size:27px}
+footer{text-align:center;padding:25px;color:#91a0b5}
 </style>
 </head>
 <body>
+
 <header>
- <span class="logo">KHADIM 3D</span>
- <a href="index.html">العودة للموقع ↩</a>
+ <div class="logo">KHADIM</div>
+ <button class="primary" onclick="showHome()">الرئيسية</button>
 </header>
 
-<div id="hud">
- <div class="panel">⭐ النقاط: <b id="score">0</b></div>
- <div class="panel">🏃 المغامر</div>
-</div>
-
-<div id="game"></div>
-
-<div id="controls">
- <button class="control" data-key="left">◀</button>
- <button class="control" id="jump" data-key="jump">قفز ⬆</button>
- <button class="control" data-key="right">▶</button>
-</div>
-
-<div id="overlay">
- <div class="box">
-  <h1>KHADIM 3D</h1>
-  <p>🌍 مغامرتك تبدأ الآن!</p>
-  <small>تفادَ العوائق واجمع أكبر عدد من النقاط.<br>
-  الكمبيوتر: الأسهم للحركة و Space للقفز.<br>
-  الهاتف: استخدم أزرار التحكم.</small>
-  <p><button class="start" id="start">ابدأ المغامرة 🎮</button></p>
+<div id="home">
+ <div class="hero">
+  <h1>مرحباً بك في <span>KHADIM</span></h1>
+  <p>عالم الألعاب والمغامرات يبدأ هنا!</p>
+  <button class="primary" onclick="showGames()">اكتشف الألعاب 🎮</button>
  </div>
+
+ <section id="gamesSection">
+  <h2>🎮 مكتبة الألعاب</h2>
+  <div class="games">
+   <div class="card">
+    <div class="emoji">🏃</div>
+    <h3>KHADIM 3D Adventure</h3>
+    <p>مغامرة ثلاثية الأبعاد، اجمع النقاط وتفادَ العوائق!</p>
+    <button class="primary" onclick="startPageGame()">العب الآن</button>
+   </div>
+   <div class="card">
+    <div class="emoji">⚽</div>
+    <h3>كرة القدم</h3>
+    <p>قريباً في KHADIM.</p>
+   </div>
+   <div class="card">
+    <div class="emoji">🧩</div>
+    <h3>الألغاز</h3>
+    <p>قريباً في KHADIM.</p>
+   </div>
+  </div>
+ </section>
 </div>
+
+<section id="gameSection">
+ <h2>🌍 KHADIM 3D Adventure</h2>
+ <div id="game">
+  <div id="hud">
+   <div class="panel">⭐ النقاط: <b id="score">0</b></div>
+   <div class="panel">🏃 المغامر</div>
+  </div>
+  <div id="overlay">
+   <div class="box">
+    <h2>KHADIM 3D</h2>
+    <p>هل أنت مستعد للمغامرة؟</p>
+    <p>الكمبيوتر: الأسهم و Space للقفز.<br>الهاتف: أزرار التحكم.</p>
+    <button class="primary" id="start">ابدأ اللعب 🚀</button>
+   </div>
+  </div>
+  <div id="controls">
+   <button class="control" data-key="left">◀</button>
+   <button class="control" id="jump" data-key="jump">⬆</button>
+   <button class="control" data-key="right">▶</button>
+  </div>
+ </div>
+ <p><button class="primary" onclick="showHome()">العودة إلى الموقع</button></p>
+</section>
+
+<section>
+ <h2>عن KHADIM</h2>
+ <p>منصة ألعاب تجمع المغامرة والإبداع والتحديات.</p>
+</section>
+
+<footer>© 2026 KHADIM - جميع الحقوق محفوظة</footer>
 
 <script type="module">
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const game=document.getElementById('game');
-const scoreText=document.getElementById('score');
 const overlay=document.getElementById('overlay');
+const scoreText=document.getElementById('score');
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91c9e8);
-scene.fog=new THREE.Fog(0x91c9e8,22,65);
+scene.fog=new THREE.Fog(0x91c9e8,25,65);
 
 const camera=new THREE.PerspectiveCamera(
- 65,game.clientWidth/game.clientHeight,0.1,100
+ 65,1,0.1,100
 );
 camera.position.set(0,5,10);
 camera.lookAt(0,1,0);
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(game.clientWidth,game.clientHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
-game.appendChild(renderer.domElement);
+game.insertBefore(renderer.domElement,overlay);
+renderer.domElement.style.position='absolute';
+renderer.domElement.style.inset='0';
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x536b82,2));
-
 const sun=new THREE.DirectionalLight(0xffffff,2);
 sun.position.set(-5,10,5);
 sun.castShadow=true;
 scene.add(sun);
 
-// الأرض
 const floor=new THREE.Mesh(
- new THREE.BoxGeometry(12,0.3,80),
+ new THREE.BoxGeometry(12,.3,80),
  new THREE.MeshStandardMaterial({color:0x263b45})
 );
-floor.position.set(0,-0.2,-25);
+floor.position.set(0,-.2,-25);
 floor.receiveShadow=true;
 scene.add(floor);
 
-// خطوط الطريق
-for(let x of [-2,2]){
+for(const x of [-2,2]){
  const line=new THREE.Mesh(
-  new THREE.BoxGeometry(0.07,0.03,80),
+  new THREE.BoxGeometry(.07,.03,80),
   new THREE.MeshStandardMaterial({color:0x55e6a5})
  );
- line.position.set(x,-0.02,-25);
+ line.position.set(x,-.02,-25);
  scene.add(line);
 }
 
-// الشخصية
 const player=new THREE.Group();
-
 const body=new THREE.Mesh(
- new THREE.BoxGeometry(0.8,1.1,0.6),
+ new THREE.BoxGeometry(.8,1.1,.6),
  new THREE.MeshStandardMaterial({color:0x22c98c})
 );
-body.position.y=0.8;
+body.position.y=.8;
 body.castShadow=true;
 player.add(body);
 
 const head=new THREE.Mesh(
- new THREE.SphereGeometry(0.34,20,20),
+ new THREE.SphereGeometry(.34,20,20),
  new THREE.MeshStandardMaterial({color:0xffd0a0})
 );
 head.position.y=1.55;
-head.castShadow=true;
 player.add(head);
-
 player.position.set(0,0,2);
 scene.add(player);
 
-// حالة اللعبة
-let running=false;
-let dead=false;
-let score=0;
-let speed=10;
-let jumpSpeed=0;
-let isJumping=false;
-let spawnTimer=0;
-let obstacles=[];
+let running=false,dead=false,score=0;
+let speed=10,jumpSpeed=0,isJumping=false;
+let spawnTimer=0,obstacles=[];
 let keys={left:false,right:false};
+
+function resize(){
+ const w=game.clientWidth,h=game.clientHeight;
+ camera.aspect=w/h;
+ camera.updateProjectionMatrix();
+ renderer.setSize(w,h);
+}
+new ResizeObserver(resize).observe(game);
+resize();
 
 function makeObstacle(){
  const lane=[-2,0,2][Math.floor(Math.random()*3)];
@@ -148,8 +189,7 @@ function makeObstacle(){
   new THREE.BoxGeometry(1.15,1.3,1.1),
   new THREE.MeshStandardMaterial({color:0xe85d5d})
  );
- mesh.position.set(lane,0.65,-35);
- mesh.castShadow=true;
+ mesh.position.set(lane,.65,-35);
  scene.add(mesh);
  obstacles.push(mesh);
 }
@@ -161,22 +201,15 @@ function jump(){
  }
 }
 
-function moveLeft(){keys.left=true}
-function moveRight(){keys.right=true}
-
 document.querySelectorAll('[data-key]').forEach(btn=>{
  const key=btn.dataset.key;
  btn.addEventListener('pointerdown',e=>{
   e.preventDefault();
   if(key==='jump')jump();
-  if(key==='left')moveLeft();
-  if(key==='right')moveRight();
+  else keys[key]=true;
  });
- ['pointerup','pointerleave','pointercancel'].forEach(event=>{
-  btn.addEventListener(event,()=>{
-   if(key==='left')keys.left=false;
-   if(key==='right')keys.right=false;
-  });
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>{
+  btn.addEventListener(ev,()=>{if(key!=='jump')keys[key]=false});
  });
 });
 
@@ -191,43 +224,36 @@ window.addEventListener('keyup',e=>{
  if(e.key==='ArrowRight'||e.key==='d')keys.right=false;
 });
 
-function endGame(){
- running=false;
- dead=true;
- overlay.classList.remove('hidden');
- overlay.innerHTML=`
- <div class="box">
- <h1>انتهت المغامرة!</h1>
- <p>⭐ مجموع نقاطك: ${score}</p>
- <button class="start" id="restart">حاول مرة أخرى 🔄</button>
- </div>`;
- document.getElementById('restart').onclick=startGame;
-}
-
 function startGame(){
  obstacles.forEach(o=>scene.remove(o));
  obstacles=[];
- score=0;
- speed=10;
- spawnTimer=0;
- jumpSpeed=0;
- isJumping=false;
+ score=0;speed=10;spawnTimer=0;
  player.position.set(0,0,2);
- keys.left=false;
- keys.right=false;
- dead=false;
- running=true;
- scoreText.textContent=score;
+ jumpSpeed=0;isJumping=false;
+ keys.left=false;keys.right=false;
+ dead=false;running=true;
+ scoreText.textContent='0';
  overlay.classList.add('hidden');
+}
+
+function endGame(){
+ running=false;dead=true;
+ overlay.innerHTML=`
+ <div class="box">
+ <h2>انتهت المغامرة!</h2>
+ <p>⭐ نقاطك: ${Math.floor(score)}</p>
+ <button class="primary" id="restart">العب مجدداً 🔄</button>
+ </div>`;
+ overlay.classList.remove('hidden');
+ document.getElementById('restart').onclick=startGame;
 }
 
 document.getElementById('start').onclick=startGame;
 
 let previous=performance.now();
-
 function animate(now){
  requestAnimationFrame(animate);
- const dt=Math.min((now-previous)/1000,0.04);
+ const dt=Math.min((now-previous)/1000,.04);
  previous=now;
 
  if(running){
@@ -244,46 +270,46 @@ function animate(now){
    jumpSpeed-=20*dt;
    if(player.position.y<=0){
     player.position.y=0;
-    jumpSpeed=0;
-    isJumping=false;
+    jumpSpeed=0;isJumping=false;
    }
   }
 
   spawnTimer+=dt;
-  if(spawnTimer>Math.max(0.65,1.35-score/500)){
-   makeObstacle();
-   spawnTimer=0;
+  if(spawnTimer>Math.max(.65,1.35-score/500)){
+   makeObstacle();spawnTimer=0;
   }
 
   for(let i=obstacles.length-1;i>=0;i--){
    const o=obstacles[i];
    o.position.z+=speed*dt;
-
-   if(Math.abs(o.position.z-player.position.z)<0.9 &&
-      Math.abs(o.position.x-player.position.x)<0.85 &&
-      player.position.y<0.85){
-     endGame();
-     break;
+   if(Math.abs(o.position.z-2)<.9&&
+      Math.abs(o.position.x-player.position.x)<.85&&
+      player.position.y<.85){
+    endGame();break;
    }
-
    if(o.position.z>10){
-    scene.remove(o);
-    obstacles.splice(i,1);
+    scene.remove(o);obstacles.splice(i,1);
    }
   }
-
-  player.rotation.z=keys.left?0.12:keys.right?-0.12:0;
+  player.rotation.z=keys.left?.12:keys.right?-.12:0;
  }
-
  renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
 
-window.addEventListener('resize',()=>{
- camera.aspect=game.clientWidth/game.clientHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(game.clientWidth,game.clientHeight);
-});
+window.showHome=()=>{
+ document.getElementById('home').style.display='block';
+ document.getElementById('gameSection').style.display='none';
+ running=false;
+};
+window.showGames=()=>{
+ document.getElementById('gamesSection').scrollIntoView({behavior:'smooth'});
+};
+window.startPageGame=()=>{
+ document.getElementById('home').style.display='none';
+ document.getElementById('gameSection').style.display='block';
+ resize();
+};
 </script>
 </body>
 </html>
