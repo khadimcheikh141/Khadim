@@ -3,127 +3,362 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KHADIM | عالم الألعاب</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KHADIM | 3D Adventure</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d18;color:white;font-family:Arial,sans-serif}
-header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;background:#101728}
-.logo{font-size:27px;font-weight:900;color:#55e6a5}
-nav a{color:#ddd;text-decoration:none;margin:0 10px}
-.hero{text-align:center;padding:75px 20px;background:linear-gradient(135deg,#142b3d,#101326)}
-.hero h1{font-size:48px;margin:10px}
-.hero h1 span{color:#55e6a5}
-.hero p{color:#c4ccda;font-size:17px}
-.btn{background:#55e6a5;color:#07120e;border:0;padding:13px 25px;border-radius:9px;font-weight:bold;cursor:pointer}
-section{padding:35px 7%}
+body{margin:0;background:#080e19;color:white;font-family:Arial}
+header{padding:17px 6%;background:#111a2b;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#55e6a5}
+button{border:0;border-radius:10px;padding:12px 20px;font-weight:bold;cursor:pointer}
+.primary{background:#55e6a5;color:#07120e}
+.hero{text-align:center;padding:65px 15px;background:linear-gradient(130deg,#193d4b,#101326)}
+.hero h1{font-size:40px}
+.hero span{color:#55e6a5}
+.hero p{color:#d0d9e5;line-height:1.8}
+section{padding:30px 6%}
 h2{color:#55e6a5}
-.search{width:100%;padding:15px;border-radius:10px;border:1px solid #303b50;background:#141d30;color:white;margin:12px 0 25px}
-.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
-.filters button{background:#19243a;color:white;border:1px solid #35445d;padding:10px 17px;border-radius:20px;cursor:pointer}
-.filters button.active{background:#55e6a5;color:#07120e}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.card{background:#141d30;padding:22px;border-radius:15px;border:1px solid #26344c}
-.game-icon{font-size:48px}
-.card p{color:#aeb9ca}
-.card button{margin-top:10px}
-footer{text-align:center;padding:30px;color:#8290a5;background:#101728}
-#score{font-size:25px;color:#55e6a5}
-#jump{font-size:65px;cursor:pointer;user-select:none}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:#151f32;padding:22px;border-radius:15px}
+.emoji{font-size:45px}
+#gameSection{display:none}
+#game{height:65vh;min-height:360px;width:100%;background:#91c9e8;border-radius:14px;overflow:hidden;position:relative;touch-action:none}
+#game canvas{position:absolute;inset:0}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}
+.panel{background:#101a2ddd;padding:10px;border-radius:10px}
+#controls{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:space-between;padding:0 15px;z-index:3;direction:ltr}
+.control{background:#14243ddd;color:white;border:1px solid #55e6a5;font-size:23px;width:65px;height:60px;touch-action:none}
+#jump{background:#55e6a5;color:#07120e}
+#overlay{position:absolute;inset:0;background:#07101bdc;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;z-index:4}
+#overlay.hidden{display:none}
+.box{background:#142139;padding:25px;border-radius:18px;max-width:330px;width:100%}
+#status{font-size:13px;color:#ffcf75}
+footer{text-align:center;padding:25px;color:#91a0b5}
 </style>
 </head>
 <body>
 
 <header>
  <div class="logo">KHADIM</div>
- <nav>
-  <a href="#home">الرئيسية</a>
-  <a href="#games">الألعاب</a>
-  <a href="#about">حول الموقع</a>
- </nav>
+ <button class="primary" onclick="showHome()">الرئيسية</button>
 </header>
 
-<div class="hero" id="home">
- <h1>مرحباً بك في <span>KHADIM</span></h1>
- <p>اكتشف الألعاب، استمتع بالتحديات، وابدأ مغامرتك!</p>
- <a href="#games"><button class="btn">اكتشف الألعاب 🎮</button></a>
+<div id="home">
+ <div class="hero">
+  <h1>مرحباً بك في <span>KHADIM</span></h1>
+  <p>اكتشف عالماً من المغامرات والتحديات!</p>
+  <button class="primary" onclick="showGames()">اكتشف الألعاب 🎮</button>
+ </div>
+
+ <section id="gamesSection">
+  <h2>🎮 مكتبة الألعاب</h2>
+  <div class="games">
+   <div class="card">
+    <div class="emoji">🏃</div>
+    <h3>KHADIM 3D Adventure</h3>
+    <p>اجمع النقاط وتفادَ العوائق في مغامرة ثلاثية الأبعاد.</p>
+    <button class="primary" onclick="startPageGame()">العب الآن 🚀</button>
+   </div>
+   <div class="card">
+    <div class="emoji">⚽</div>
+    <h3>كرة القدم</h3>
+    <p>قريباً!</p>
+   </div>
+   <div class="card">
+    <div class="emoji">🧩</div>
+    <h3>الألغاز</h3>
+    <p>قريباً!</p>
+   </div>
+  </div>
+ </section>
+
+ <section>
+  <h2>عن KHADIM</h2>
+  <p>منصة ألعاب تجمع الإبداع والمغامرة والتحديات.</p>
+ </section>
 </div>
 
-<section id="games">
- <h2>🎮 مكتبة الألعاب</h2>
- <input class="search" id="search" placeholder="ابحث عن لعبة..." oninput="filterGames()">
- <div class="filters">
-  <button class="active" onclick="choose('all',this)">الكل</button>
-  <button onclick="choose('adventure',this)">مغامرات</button>
-  <button onclick="choose('sport',this)">رياضة</button>
-  <button onclick="choose('puzzle',this)">ألغاز</button>
- </div>
-
- <div class="games" id="gameList">
-  <div class="card" data-type="adventure">
-   <div class="game-icon">🏃</div>
-   <h3>قفزة المغامر</h3>
-   <p>اضغط على الزر واجمع النقاط!</p>
-   <button class="btn" onclick="play()">العب الآن</button>
+<section id="gameSection">
+ <h2>🌍 KHADIM 3D Adventure</h2>
+ <div id="game">
+  <div id="hud">
+   <div class="panel">⭐ النقاط: <b id="score">0</b></div>
+   <div class="panel">🏃 المغامر</div>
   </div>
-
-  <div class="card" data-type="sport">
-   <div class="game-icon">⚽</div>
-   <h3>تحدي كرة القدم</h3>
-   <p>لعبة رياضية قادمة قريباً.</p>
-   <button class="btn" disabled>قريباً</button>
+  <div id="overlay">
+   <div class="box">
+    <h2>KHADIM 3D</h2>
+    <p>استعد للمغامرة!</p>
+    <p>الكمبيوتر: الأسهم للحركة و Space للقفز.<br>الهاتف: أزرار التحكم بالأسفل.</p>
+    <p id="status">اللعبة جاهزة</p>
+    <button class="primary" id="start">ابدأ اللعب 🎮</button>
+   </div>
   </div>
-
-  <div class="card" data-type="puzzle">
-   <div class="game-icon">🧩</div>
-   <h3>عالم الألغاز</h3>
-   <p>اختبر ذكاءك في تحديات ممتعة.</p>
-   <button class="btn" disabled>قريباً</button>
+  <div id="controls">
+   <button class="control" data-key="left">◀</button>
+   <button class="control" id="jump" data-key="jump">⬆ قفز</button>
+   <button class="control" data-key="right">▶</button>
   </div>
  </div>
-
- <div class="card" id="playArea" style="display:none;text-align:center;margin-top:25px">
-  <h2>🏃 قفزة المغامر</h2>
-  <div id="jump">🦸</div>
-  <p>نقاطك: <span id="score">0</span></p>
-  <button class="btn" onclick="play()">اقفز!</button>
-  <button class="btn" onclick="closeGame()">إغلاق</button>
- </div>
+ <p><button class="primary" onclick="showHome()">العودة إلى الرئيسية</button></p>
 </section>
 
-<section id="about">
- <h2>من نحن؟</h2>
- <p>KHADIM منصة ألعاب تهدف إلى جمع المتعة والمغامرة في مكان واحد.</p>
- <p>هذا الموقع مشروع قابل للتطوير وإضافة ألعاب جديدة إليه.</p>
-</section>
+<footer>© 2026 KHADIM</footer>
 
-<footer>© 2026 KHADIM - جميع الحقوق محفوظة</footer>
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-<script>
-let points=0;
-function play(){
- document.getElementById('playArea').style.display='block';
- points++;
- document.getElementById('score').textContent=points;
+const game=document.getElementById('game');
+const overlay=document.getElementById('overlay');
+const statusText=document.getElementById('status');
+const scoreText=document.getElementById('score');
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91c9e8);
+scene.fog=new THREE.Fog(0x91c9e8,25,65);
+
+const camera=new THREE.PerspectiveCamera(65,1,.1,100);
+camera.position.set(0,5,10);
+camera.lookAt(0,1,0);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+game.insertBefore(renderer.domElement,overlay);
+renderer.domElement.style.position='absolute';
+renderer.domElement.style.inset='0';
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x536b82,2));
+
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-5,10,5);
+sun.castShadow=true;
+scene.add(sun);
+
+// الأرض
+const floor=new THREE.Mesh(
+ new THREE.BoxGeometry(12,.3,85),
+ new THREE.MeshStandardMaterial({color:0x344b46})
+);
+floor.position.set(0,-.2,-25);
+floor.receiveShadow=true;
+scene.add(floor);
+
+// حدود الطريق
+for(const x of [-3,3]){
+ const line=new THREE.Mesh(
+  new THREE.BoxGeometry(.12,.08,85),
+  new THREE.MeshStandardMaterial({color:0x55e6a5})
+ );
+ line.position.set(x,0,-25);
+ scene.add(line);
 }
-function closeGame(){
- document.getElementById('playArea').style.display='none';
+
+// أشجار على جانبي الطريق
+for(let i=0;i<24;i++){
+ for(const side of [-1,1]){
+  const trunk=new THREE.Mesh(
+   new THREE.CylinderGeometry(.12,.18,1.5,8),
+   new THREE.MeshStandardMaterial({color:0x79502c})
+  );
+  trunk.position.set(side*5,.65,-i*3);
+  scene.add(trunk);
+
+  const leaves=new THREE.Mesh(
+   new THREE.ConeGeometry(.9,2.4,8),
+   new THREE.MeshStandardMaterial({color:0x268b56})
+  );
+  leaves.position.set(side*5,2.4,-i*3);
+  scene.add(leaves);
+ }
 }
-let category='all';
-function choose(type,button){
- category=type;
- document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
- button.classList.add('active');
- filterGames();
+
+// شخصية اللاعب
+const player=new THREE.Group();
+
+const body=new THREE.Mesh(
+ new THREE.BoxGeometry(.8,1.1,.6),
+ new THREE.MeshStandardMaterial({color:0x19c98b})
+);
+body.position.y=.8;
+body.castShadow=true;
+player.add(body);
+
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(.34,20,20),
+ new THREE.MeshStandardMaterial({color:0xffd0a0})
+);
+head.position.y=1.55;
+player.add(head);
+
+player.position.set(0,0,2);
+scene.add(player);
+
+// إعدادات اللعبة
+let running=false;
+let score=0;
+let speed=10;
+let jumpSpeed=0;
+let jumping=false;
+let timer=0;
+let obstacles=[];
+let keys={left:false,right:false};
+
+function resize(){
+ const w=game.clientWidth;
+ const h=game.clientHeight;
+ camera.aspect=w/h;
+ camera.updateProjectionMatrix();
+ renderer.setSize(w,h);
 }
-function filterGames(){
- let q=document.getElementById('search').value.toLowerCase();
- document.querySelectorAll('#gameList .card').forEach(card=>{
- let matchCategory=category==='all'||card.dataset.type===category;
- let matchText=card.innerText.toLowerCase().includes(q);
- card.style.display=matchCategory&&matchText?'block':'none';
+new ResizeObserver(resize).observe(game);
+resize();
+
+function addObstacle(){
+ const lane=[-2,0,2][Math.floor(Math.random()*3)];
+ const obstacle=new THREE.Mesh(
+  new THREE.BoxGeometry(1.1,1.3,1.1),
+  new THREE.MeshStandardMaterial({color:0xe85d5d})
+ );
+ obstacle.position.set(lane,.65,-35);
+ obstacle.castShadow=true;
+ scene.add(obstacle);
+ obstacles.push(obstacle);
+}
+
+function jump(){
+ if(running&&!jumping){
+  jumping=true;
+  jumpSpeed=8;
+ }
+}
+
+document.querySelectorAll('[data-key]').forEach(btn=>{
+ const key=btn.dataset.key;
+ btn.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  if(key==='jump')jump();
+  else keys[key]=true;
  });
+ ['pointerup','pointerleave','pointercancel'].forEach(event=>{
+  btn.addEventListener(event,()=>{
+   if(key!=='jump')keys[key]=false;
+  });
+ });
+});
+
+window.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;
+ if(e.key==='ArrowRight'||e.key==='d')keys.right=true;
+ if(e.key===' '||e.key==='ArrowUp'){
+  e.preventDefault();
+  jump();
+ }
+});
+window.addEventListener('keyup',e=>{
+ if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;
+ if(e.key==='ArrowRight'||e.key==='d')keys.right=false;
+});
+
+function startGame(){
+ obstacles.forEach(o=>scene.remove(o));
+ obstacles=[];
+ score=0;
+ speed=10;
+ timer=0;
+ jumpSpeed=0;
+ jumping=false;
+ keys.left=false;
+ keys.right=false;
+ player.position.set(0,0,2);
+ running=true;
+ scoreText.textContent='0';
+ overlay.classList.add('hidden');
 }
+
+function endGame(){
+ running=false;
+ overlay.innerHTML=`
+ <div class="box">
+ <h2>انتهت المغامرة!</h2>
+ <p>⭐ نقاطك: ${Math.floor(score)}</p>
+ <button class="primary" id="restart">حاول مرة أخرى 🔄</button>
+ </div>`;
+ overlay.classList.remove('hidden');
+ document.getElementById('restart').onclick=startGame;
+}
+
+document.getElementById('start').onclick=startGame;
+
+let previous=performance.now();
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-previous)/1000,.04);
+ previous=now;
+
+ if(running){
+  score+=dt*5;
+  speed=Math.min(10+score/100,19);
+  scoreText.textContent=Math.floor(score);
+
+  if(keys.left)player.position.x-=6*dt;
+  if(keys.right)player.position.x+=6*dt;
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-2.5,2.5);
+
+  if(jumping){
+   player.position.y+=jumpSpeed*dt;
+   jumpSpeed-=20*dt;
+   if(player.position.y<=0){
+    player.position.y=0;
+    jumpSpeed=0;
+    jumping=false;
+   }
+  }
+
+  timer+=dt;
+  if(timer>Math.max(.7,1.4-score/500)){
+   addObstacle();
+   timer=0;
+  }
+
+  for(let i=obstacles.length-1;i>=0;i--){
+   const o=obstacles[i];
+   o.position.z+=speed*dt;
+
+   if(Math.abs(o.position.z-2)<.9&&
+      Math.abs(o.position.x-player.position.x)<.85&&
+      player.position.y<.85){
+    endGame();
+    break;
+   }
+
+   if(o.position.z>10){
+    scene.remove(o);
+    obstacles.splice(i,1);
+   }
+  }
+
+  player.rotation.z=keys.left?.12:keys.right?-.12:0;
+ }
+
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+
+window.showHome=()=>{
+ document.getElementById('home').style.display='block';
+ document.getElementById('gameSection').style.display='none';
+ running=false;
+};
+window.showGames=()=>{
+ document.getElementById('gamesSection').scrollIntoView({behavior:'smooth'});
+};
+window.startPageGame=()=>{
+ document.getElementById('home').style.display='none';
+ document.getElementById('gameSection').style.display='block';
+ resize();
+};
 </script>
 </body>
 </html>
