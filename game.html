@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>KHADIM ADVENTURE 9.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#111;font-family:Arial;touch-action:none}
+canvas{display:block;touch-action:none}
+#menu{
+ position:fixed;inset:0;z-index:10;background:linear-gradient(#173d50,#071018);
+ color:white;display:flex;align-items:center;justify-content:center;
+ flex-direction:column;text-align:center
+}
+h1{color:#ffd43b;font-size:30px}
+button{border:0;border-radius:16px;padding:16px 23px;margin:8px;
+ font-size:18px;font-weight:bold;background:#ffd43b;color:#17202a}
+#hud{position:fixed;top:12px;left:12px;right:12px;display:none;
+ justify-content:space-between;color:white;pointer-events:none}
+.panel{background:#111c;padding:12px 16px;border-radius:12px}
+#controls{position:fixed;bottom:18px;left:0;right:0;display:none;
+ justify-content:space-between;align-items:end;padding:0 20px;
+ pointer-events:none}
+#stick{width:135px;height:135px;border:3px solid #ffffff99;
+ background:#ffffff30;border-radius:50%;position:relative;pointer-events:auto;
+ touch-action:none}
+#knob{width:52px;height:52px;border-radius:50%;background:#ffffffbb;
+ position:absolute;left:38px;top:38px;pointer-events:none}
+#jump{width:82px;height:82px;border-radius:50%;pointer-events:auto;
+ touch-action:none;background:#ffcf36}
+#hint{position:fixed;top:60px;left:50%;transform:translateX(-50%);
+ color:white;background:#111b;padding:9px 14px;border-radius:12px;
+ display:none;white-space:nowrap;pointer-events:none}
+#message{position:fixed;top:110px;left:50%;transform:translateX(-50%);
+ color:white;background:#111d;padding:12px;border-radius:12px;display:none}
+</style>
+</head>
+<body>
+
+<div id="menu">
+ <h1>KHADIM ADVENTURE 9.0</h1>
+ <h3>اختر عالم المغامرة</h3>
+ <button id="forest">🌲 الغابة</button>
+ <button id="desert">🏜️ الصحراء</button>
+ <p>اجمع 10 عملات للفوز!</p>
+</div>
+
+<div id="hud">
+ <div class="panel">🪙 <span id="score">0</span>/10</div>
+ <div class="panel">KHADIM 9.0</div>
+</div>
+
+<div id="hint">اسحب يمين الشاشة لتحريك الكاميرا</div>
+<div id="message"></div>
+
+<div id="controls">
+ <div id="stick"><div id="knob"></div></div>
+ <button id="jump">قفز</button>
+</div>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,player,clock;
+let coins=[],marks=[];
+let score=0,velocityY=0,grounded=true;
+let moveX=0,moveY=0;
+let yaw=0,pitch=.58;
+let worldType='forest',started=false,footTimer=0;
+let keys={};
+let cameraPointer=null,lastPointerX=0,lastPointerY=0;
+
+$('forest').onclick=()=>start('forest');
+$('desert').onclick=()=>start('desert');
+
+function start(type){
+ if(started)return;
+ started=true;
+ worldType=type;
+ $('menu').style.display='none';
+ $('hud').style.display='flex';
+ $('controls').style.display='flex';
+ $('hint').style.display='block';
+ setTimeout(()=>$('hint').style.display='none',5000);
+ try{init()}
+ catch(e){
+  console.error(e);
+  $('menu').style.display='flex';
+  $('menu').insertAdjacentHTML('beforeend',
+  '<p>تعذر تشغيل اللعبة. تحقق من الإنترنت.</p>');
+  started=false;
+ }
+}
+
+function init(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(worldType==='forest'?0x8bc9e7:0xe8bd7b);
+ scene.fog=new THREE.Fog(scene.background,45,145);
+
+ camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);
+
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.1;
+ document.body.appendChild(renderer.domElement);
+
+ clock=new THREE.Clock();
+
+ scene.add(new THREE.HemisphereLight(0xffffff,0x756044,2));
+ const sun=new THREE.DirectionalLight(0xffffff,2.3);
+ sun.position.set(-25,40,20);
+ sun.castShadow=true;
+ sun.shadow.mapSize.set(1024,1024);
+ scene.add(sun);
+
+ createWorld();
+ createPlayer();
+ setupControls();
+ setupCameraTouch();
+
+ addEventListener('resize',resize);
+ animate();
+}
+
+function groundTexture(desert){
+ const c=document.createElement('canvas');
+ c.width=c.height=512;
+ const ctx=c.getContext('2d');
+ const img=ctx.createImageData(512,512);
+
+ for(let i=0;i<img.data.length;i+=4){
+  const n=(Math.random()-.5)*35;
+  img.data[i]=desert?clamp(205+n,0,255):clamp(112+n,0,255);
+  img.data[i+1]=desert?clamp(158+n,0,255):clamp(82+n,0,255);
+  img.data[i+2]=desert?clamp(95+n,0,255):clamp(48+n,0,255);
+  img.data[i+3]=255;
+ }
+ ctx.putImageData(img,0,0);
+
+ for(let i=0;i<2600;i++){
+  ctx.fillStyle=desert?
+   (Math.random()>.5?'#a78355':'#e1bd86'):
+   (Math.random()>.5?'#496c35':'#705039');
+  const x=Math.random()*512,y=Math.random()*512;
+  ctx.beginPath();
+  ctx.ellipse(x,y,1+Math.random()*3,1+Math.random()*2,
+  Math.random()*3,0,Math.PI*2);
+  ctx.fill();
+ }
+ const tex=new THREE.CanvasTexture(c);
+ tex.colorSpace=THREE.SRGBColorSpace;
+ tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+ tex.repeat.set(7,7);
+ return tex;
+}
+
+function createWorld(){
+ const desert=worldType==='desert';
+
+ const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(300,300),
+  new THREE.MeshStandardMaterial({map:groundTexture(desert),roughness:1})
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.position.y=0;
+ ground.receiveShadow=true;
+ scene.add(ground);
+
+ const path=new THREE.Mesh(
+  new THREE.PlaneGeometry(10,180),
+  new THREE.MeshStandardMaterial({
+   color:desert?0xd5b176:0x84603d,roughness:1
+  })
+ );
+ path.rotation.x=-Math.PI/2;
+ path.position.set(0,.02,-45);
+ path.receiveShadow=true;
+ scene.add(path);
+
+ for(let i=0;i<85;i++){
+  const x=(Math.random()-.5)*100;
+  const z=-Math.random()*130;
+  if(Math.abs(x)<7)continue;
+  if(desert)cactus(x,z);
+  else tree(x,z);
+ }
+
+ for(let i=0;i<40;i++){
+  const rock=new THREE.Mesh(
+   new THREE.DodecahedronGeometry(.35+Math.random()*.65),
+   new THREE.MeshStandardMaterial({
+    color:desert?0x9d896f:0x77766d,roughness:1
+   })
+  );
+  rock.position.set((Math.random()-.5)*90,.35,-Math.random()*120);
+  rock.rotation.set(Math.random(),Math.random(),Math.random());
+  rock.castShadow=true;
+  scene.add(rock);
+ }
+
+ for(let i=0;i<18;i++){
+  const coin=new THREE.Mesh(
+   new THREE.TorusGeometry(.4,.12,12,24),
+   new THREE.MeshStandardMaterial({
+    color:0xffce20,metalness:.6,roughness:.25,
+    emissive:0x765000
+   })
+  );
+  coin.position.set(Math.sin(i*1.4)*2,1.25,-7-i*5);
+  coin.userData.baseY=1.25;
+  coin.userData.phase=i;
+  coin.castShadow=true;
+  scene.add(coin);
+  coins.push(coin);
+ }
+}
+
+function tree(x,z){
+ const g=new THREE.Group();
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.2,.3,2,8),
+  new THREE.MeshStandardMaterial({color:0x654126})
+ );
+ trunk.position.y=1;
+ trunk.castShadow=true;
+ g.add(trunk);
+ for(let i=0;i<3;i++){
+  const leaf=new THREE.Mesh(
+   new THREE.ConeGeometry(1.5-i*.25,2.2,8),
+   new THREE.MeshStandardMaterial({color:i===0?0x176d31:0x25833a})
+  );
+  leaf.position.y=2.4+i*.8;
+  leaf.castShadow=true;
+  g.add(leaf);
+ }
+ g.position.set(x,0,z);
+ scene.add(g);
+}
+
+function cactus(x,z){
+ const g=new THREE.Group();
+ const mat=new THREE.MeshStandardMaterial({color:0x258c55});
+ const stem=new THREE.Mesh(
+  new THREE.CylinderGeometry(.35,.4,3,10),mat
+ );
+ stem.position.y=1.5;
+ stem.castShadow=true;
+ g.add(stem);
+ for(const s of [-1,1]){
+  const arm=new THREE.Mesh(
+   new THREE.CylinderGeometry(.18,.18,1,8),mat
+  );
+  arm.position.set(s*.5,1.7,0);
+  arm.rotation.z=s*.6;
+  g.add(arm);
+ }
+ g.position.set(x,0,z);
+ scene.add(g);
+}
+
+function createPlayer(){
+ player=new THREE.Group();
+
+ const body=new THREE.Mesh(
+  new THREE.CapsuleGeometry(.4,.65,5,12),
+  new THREE.MeshStandardMaterial({color:0x1676db})
+ );
+ body.position.y=1.05;
+ body.castShadow=true;
+ player.add(body);
+
+ const head=new THREE.Mesh(
+  new THREE.SphereGeometry(.31,18,18),
+  new THREE.MeshStandardMaterial({color:0xe6b58c})
+ );
+ head.position.y=1.83;
+ player.add(head);
+
+ const hair=new THREE.Mesh(
+  new THREE.SphereGeometry(.32,16,12,0,Math.PI*2,0,Math.PI/2),
+  new THREE.MeshStandardMaterial({color:0x20242b})
+ );
+ hair.position.y=2;
+ player.add(hair);
+
+ for(const x of [-.22,.22]){
+  const leg=new THREE.Mesh(
+   new THREE.CapsuleGeometry(.13,.45,4,8),
+   new THREE.MeshStandardMaterial({color:0x222831})
+  );
+  leg.position.set(x,.35,0);
+  leg.castShadow=true;
+  player.add(leg);
+ }
+ scene.add(player);
+}
+
+function setupControls(){
+ const stick=$('stick'),knob=$('knob');
+ let active=false;
+
+ function update(e){
+  const r=stick.getBoundingClientRect();
+  let dx=e.clientX-(r.left+r.width/2);
+  let dy=e.clientY-(r.top+r.height/2);
+  const max=43,len=Math.hypot(dx,dy);
+  if(len>max){dx*=max/len;dy*=max/len}
+  knob.style.left=(41+dx)+'px';
+  knob.style.top=(41+dy)+'px';
+  moveX=dx/max;
+  moveY=-dy/max;
+ }
+
+ stick.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  active=true;
+  stick.setPointerCapture(e.pointerId);
+  update(e);
+ });
+ stick.addEventListener('pointermove',e=>{
+  if(active)update(e);
+ });
+ function release(){
+  active=false;
+  moveX=moveY=0;
+  knob.style.left='41px';
+  knob.style.top='41px';
+ }
+ stick.addEventListener('pointerup',release);
+ stick.addEventListener('pointercancel',release);
+
+ $('jump').addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  jump();
+ });
+
+ addEventListener('keydown',e=>{
+  keys[e.key.toLowerCase()]=true;
+  if(e.code==='Space')jump();
+ });
+ addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+ addEventListener('blur',()=>keys={});
+}
+
+function setupCameraTouch(){
+ renderer.domElement.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==2)return;
+  if(e.clientX<innerWidth*.48)return;
+  if(e.clientY>innerHeight-125)return;
+  cameraPointer=e.pointerId;
+  lastPointerX=e.clientX;
+  lastPointerY=e.clientY;
+  renderer.domElement.setPointerCapture(e.pointerId);
+ });
+
+ renderer.domElement.addEventListener('pointermove',e=>{
+  if(cameraPointer!==e.pointerId)return;
+  const dx=e.clientX-lastPointerX;
+  const dy=e.clientY-lastPointerY;
+  lastPointerX=e.clientX;
+  lastPointerY=e.clientY;
+
+  yaw-=dx*.006;
+  pitch=clamp(pitch+dy*.004,.25,1.05);
+ });
+
+ function stop(e){
+  if(cameraPointer===e.pointerId)cameraPointer=null;
+ }
+ renderer.domElement.addEventListener('pointerup',stop);
+ renderer.domElement.addEventListener('pointercancel',stop);
+ renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+}
+
+function jump(){
+ if(grounded){
+  velocityY=8;
+  grounded=false;
+ }
+}
+
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+
+function footprint(side){
+ const m=new THREE.Mesh(
+  new THREE.CircleGeometry(.13,12),
+  new THREE.MeshBasicMaterial({
+   color:worldType==='desert'?0x9b7048:0x493421,
+   transparent:true,opacity:.5,depthWrite:false
+  })
+ );
+ m.rotation.x=-Math.PI/2;
+ const offset=new THREE.Vector3(side*.2,0,0);
+ offset.applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
+ m.position.copy(player.position).add(offset);
+ m.position.y=.035;
+ scene.add(m);
+ marks.push(m);
+ if(marks.length>90){
+  const old=marks.shift();
+  scene.remove(old);
+  old.geometry.dispose();
+  old.material.dispose();
+ }
+}
+
+function message(txt){
+ $('message').textContent=txt;
+ $('message').style.display='block';
+ setTimeout(()=>$('message').style.display='none',1600);
+}
+
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ const t=clock.elapsedTime;
+
+ let x=moveX,y=moveY;
+ if(keys.a||keys.arrowleft)x-=1;
+ if(keys.d||keys.arrowright)x+=1;
+ if(keys.w||keys.arrowup)y+=1;
+ if(keys.s||keys.arrowdown)y-=1;
+
+ const len=Math.hypot(x,y);
+ if(len>1){x/=len;y/=len}
+ const moving=Math.hypot(x,y)>.08;
+
+ // الحركة مرتبطة باتجاه الكاميرا
+ if(moving){
+  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  const direction=forward.multiplyScalar(y).add(right.multiplyScalar(x)).normalize();
+
+  player.position.addScaledVector(direction,6.2*dt);
+
+  const target=Math.atan2(direction.x,-direction.z);
+  let diff=Math.atan2(
+   Math.sin(target-player.rotation.y),
+   Math.cos(target-player.rotation.y)
+  );
+  player.rotation.y+=diff*(1-Math.exp(-9*dt));
+
+  if(grounded){
+   footTimer+=dt;
+   if(footTimer>.32){
+    footprint(Math.random()>.5?.2:-.2);
+    footTimer=0;
+   }
+  }
+ }else footTimer=0;
+
+ velocityY-=19*dt;
+ player.position.y+=velocityY*dt;
+ if(player.position.y<=0){
+  player.position.y=0;
+  velocityY=0;
+  grounded=true;
+ }
+
+ player.position.x=clamp(player.position.x,-43,43);
+ player.position.z=clamp(player.position.z,-135,8);
+
+ // الكاميرا خلف اللاعب مع إمكانية الدوران حوله
+ const distance=9;
+ const horizontal=distance*Math.cos(pitch);
+ const height=distance*Math.sin(pitch);
+
+ const desired=new THREE.Vector3(
+  player.position.x+Math.sin(yaw)*horizontal,
+  player.position.y+height+1,
+  player.position.z+Math.cos(yaw)*horizontal
+ );
+
+ camera.position.lerp(desired,1-Math.exp(-7*dt));
+
+ const target=player.position.clone();
+ target.y+=1.15;
+ camera.lookAt(target);
+
+ for(const coin of coins){
+  coin.rotation.y+=dt*2;
+  coin.position.y=coin.userData.baseY+
+   Math.sin(t*2+coin.userData.phase)*.12;
+
+  const dx=player.position.x-coin.position.x;
+  const dz=player.position.z-coin.position.z;
+
+  if(coin.visible&&Math.hypot(dx,dz)<1.3&&player.position.y<1.1){
+   coin.visible=false;
+   score++;
+   $('score').textContent=score;
+   if(score===10)message('🏆 رائع! فزت بالمغامرة!');
+   else message('🪙 حصلت على عملة!');
+  }
+ }
+
+ renderer.render(scene,camera);
+}
+
+function resize(){
+ if(!camera||!renderer)return;
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+}
+</script>
+</body>
+</html>
